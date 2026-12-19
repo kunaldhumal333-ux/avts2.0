@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aviator Intelligence Testing Dashboard</title><style>
+*{box-sizing:border-box}body{margin:0;padding:22px;background:#0b1120;color:#e5e7eb;font-family:Arial,sans-serif}.wrap{max-width:1100px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}h1{color:#38bdf8;font-size:26px}.status{padding:8px 14px;border-radius:20px;background:#064e3b;color:#6ee7b7}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:20px 0}.card,.panel{background:#172033;border:1px solid #29364b;border-radius:12px;padding:18px}
+.label{color:#94a3b8;font-size:13px}.value{font-size:27px;color:#38bdf8;font-weight:bold;margin-top:9px}h2{font-size:19px;margin:28px 0 13px}
+.notice{color:#fbbf24;line-height:1.55;font-size:13px}.scenarios{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:16px}
+.scenario{padding:13px;border-radius:9px;background:#1e293b;border:1px solid #334155}.scenario span{display:block;color:#94a3b8;font-size:12px}.scenario strong{display:block;color:#facc15;font-size:22px;margin-top:7px}
+table{width:100%;border-collapse:collapse}th,td{padding:12px;text-align:left;border-bottom:1px solid #334155;font-size:13px}th{color:#38bdf8;background:#1e293b}td:first-child{color:#4ade80;font-weight:bold}.table-wrap{overflow-x:auto}.muted{color:#94a3b8;font-size:13px}
+</style></head><body><main class="wrap"><header><h1>✈️ Aviator Intelligence</h1><div class="status" id="status">Checking…</div></header>
+<h2>Historical statistics</h2><section class="grid">
+<div class="card"><div class="label">Total rounds</div><div class="value" id="total">0</div></div>
+<div class="card"><div class="label">Average</div><div class="value" id="avg">--</div></div>
+<div class="card"><div class="label">Median</div><div class="value" id="med">--</div></div>
+<div class="card"><div class="label">Highest</div><div class="value" id="high">--</div></div></section>
+<h2>10 simulated historical scenarios</h2><section class="panel"><div class="muted" id="sample">Waiting for saved rounds…</div><div class="scenarios" id="scenarios"></div>
+<p class="notice">⚠️ These are illustrative samples drawn from saved historical multipliers. They are not forecasts of the next 10 rounds. Past results cannot reliably determine future crash points.</p></section>
+<h2>Latest saved rounds</h2><section class="panel table-wrap"><table><thead><tr><th>#</th><th>Multiplier</th><th>Source</th><th>Date &amp; time</th></tr></thead><tbody id="rounds"><tr><td colspan="4">Loading…</td></tr></tbody></table></section></main>
+<script>
+const el=id=>document.getElementById(id),x=v=>Number(v||0).toFixed(2)+'x',esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function refresh(){try{const [a,b,c]=await Promise.all([fetch('/api/stats'),fetch('/api/rounds?limit=100'),fetch('/api/scenarios')]);if(!a.ok||!b.ok||!c.ok)throw Error('API failed');const s=await a.json(),r=await b.json(),e=await c.json();el('status').textContent='● CONNECTED';el('total').textContent=s.count??0;el('avg').textContent=x(s.average);el('med').textContent=x(s.median);el('high').textContent=x(s.highest);
+el('sample').textContent=e.available?`Historical sample: ${e.sample_size} rounds · Window: ${e.window} · Median: ${x(e.historical_median)}`:'No confirmed rounds yet. Send a screenshot to Telegram.';
+el('scenarios').innerHTML=(e.scenarios||[]).map((v,i)=>`<div class="scenario"><span>Scenario ${String(i+1).padStart(2,'0')}</span><strong>${x(v)}</strong></div>`).join('');
+el('rounds').innerHTML=(r.rounds||[]).length?r.rounds.map((v,i)=>`<tr><td>${i+1}</td><td>${x(v.multiplier)}</td><td>${esc(v.source)}</td><td>${esc(v.created_at)}</td></tr>`).join(''):'<tr><td colspan="4">No rounds saved yet.</td></tr>';
+}catch(err){el('status').textContent='● DISCONNECTED';el('status').style.background='#7f1d1d';console.error(err)}}refresh();setInterval(refresh,10000);
+</script></body></html>

@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{width:330px;padding:14px;background:#111827;color:#fff;font:13px Arial}h2{color:#22c55e}
+input{width:100%;box-sizing:border-box;padding:8px;margin:5px 0 10px;background:#1f2937;color:white;border:1px solid #475569;border-radius:5px}
+button{padding:9px;width:100%;margin-top:8px;background:#22c55e;border:0;border-radius:5px;font-weight:bold}
+label{display:block;margin:8px 0}.box{background:#1f2937;padding:10px;border-radius:7px;margin:8px 0}small{color:#cbd5e1}
+</style></head><body><h2>Aviator Collector</h2><div class="box">Status: <span id="status">Waiting</span><br>Multiplier candidates: <b id="count">0</b><br><small id="sync">Not synced yet</small></div>
+<label>Backend URL<input id="apiUrl" placeholder="https://your-service.onrender.com"></label>
+<label>Extension API key<input id="apiKey" type="password" placeholder="Same as EXTENSION_API_KEY"></label>
+<label><input id="autoSend" type="checkbox" style="width:auto"> Automatically send snapshots</label>
+<button id="save">Save Settings</button><button id="refresh">Refresh Status</button>
+<p><small>Snapshots are candidate batches, not verified unique rounds. Review for duplicates. Do not enter your game session token here.</small></p>
+<script src="popup.js"></script></body></html>
